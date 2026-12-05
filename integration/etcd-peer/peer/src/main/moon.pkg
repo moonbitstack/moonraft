@@ -1,7 +1,6 @@
 import {
   "moonbitstack/moonraft" @raft,
   "moonbitstack/moonbase/base16",
-  "moonbitlang/async",
   "moonbitlang/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",

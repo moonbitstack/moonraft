@@ -7,20 +7,7 @@ import {
 }
 
 options(
-  link: {
-    "wasm": {
-      "exports": [
-        "wnode_new",
-        "wnode_tick",
-        "wnode_campaign",
-        "wnode_propose",
-        "wnode_recv_reset",
-        "wnode_recv_push",
-        "wnode_recv_apply",
-        "wnode_drain",
-        "wnode_state",
-      ],
-      "export-memory-name": "memory",
-    },
-  },
+  link: { "wasm": { "export-memory-name": "memory" } },
 )
+
+pkgtype(kind: "foreign_library")

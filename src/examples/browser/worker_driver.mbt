@@ -37,6 +37,7 @@ let wctx : WCtx = { raw: None, out: [], inbuf: [], }
 /// Create this worker's node: server `self_idx` (0-based) of `n`, with the other
 /// n-1 as peers. `seed` should differ per node so randomized election timeouts
 /// spread out instead of colliding into split votes.
+#export_name("wnode_new")
 pub fn wnode_new(n : Int32, self_idx : Int32, seed : Int32) -> Unit {
   let count = if n < 1 { 1 } else if n > 9 { 9 } else { n }
   let si = if self_idx < 0 {
@@ -73,6 +74,7 @@ fn pump() -> Unit {
 ///|
 /// Advance this node's logical clock by one tick (heartbeats on a leader, the
 /// election countdown on a follower).
+#export_name("wnode_tick")
 pub fn wnode_tick() -> Unit {
   if wctx.raw is Some(raw) {
     raw.tick()
@@ -83,6 +85,7 @@ pub fn wnode_tick() -> Unit {
 ///|
 /// Force this node to stand for election now (a manual kick; nodes also campaign
 /// on their own when the election timer fires during `wnode_tick`).
+#export_name("wnode_campaign")
 pub fn wnode_campaign() -> Unit {
   if wctx.raw is Some(raw) {
     raw.campaign()
@@ -93,6 +96,7 @@ pub fn wnode_campaign() -> Unit {
 ///|
 /// Propose command `cmd` (a small integer) on this node. It only takes effect
 /// on a leader; elsewhere the core drops it.
+#export_name("wnode_propose")
 pub fn wnode_propose(cmd : Int32) -> Unit {
   if wctx.raw is Some(raw) {
     raw.propose(int_bytes(cmd))
@@ -102,18 +106,21 @@ pub fn wnode_propose(cmd : Int32) -> Unit {
 
 ///|
 /// Begin decoding an inbound message: clear the int buffer.
+#export_name("wnode_recv_reset")
 pub fn wnode_recv_reset() -> Unit {
   wctx.inbuf.clear()
 }
 
 ///|
 /// Push one integer of the inbound message's flat encoding.
+#export_name("wnode_recv_push")
 pub fn wnode_recv_push(v : Int32) -> Unit {
   wctx.inbuf.push(v)
 }
 
 ///|
 /// Decode the buffered integers into a `Message` and step the core with it.
+#export_name("wnode_recv_apply")
 pub fn wnode_recv_apply() -> Unit {
   if (wctx.raw, dec_msg(wctx.inbuf)) is (Some(raw), Some(m)) {
     raw.step(m)
@@ -125,6 +132,7 @@ pub fn wnode_recv_apply() -> Unit {
 ///|
 /// Take all pending outbound messages as a JSON array of int arrays and clear
 /// the queue. Called once per animation frame by the router.
+#export_name("wnode_drain")
 pub fn wnode_drain() -> String {
   let b = StringBuilder()
   b.write_char('[')
@@ -151,6 +159,7 @@ pub fn wnode_drain() -> String {
 /// This node's observable state as compact JSON: role, term, believed leader,
 /// commit/last/applied indices, votedFor, election timers and its log terms.
 /// Kept small and polled at a throttled rate to bound wasm string allocation.
+#export_name("wnode_state")
 pub fn wnode_state() -> String {
   match wctx.raw {
     None => "{\"ready\":false}"

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonraft"
 
-version = "0.8.1"
+version = "0.8.2"
 
 readme = "README.md"
 
@@ -29,5 +29,5 @@ description = "Raft consensus in MoonBit."
 source = "src"
 
 import {
-  "moonbitstack/moonlog@0.2.1",
+  "moonbitstack/moonlog@0.2.2",
 }
