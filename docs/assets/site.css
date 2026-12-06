@@ -919,14 +919,23 @@ h1.display .hl {
 }
 :root[data-theme="light"] h1.display .hl {
   color: var(--follower);
+  padding: 0.04em 0.16em 0.08em;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--follower) 32%, #ffffff 62%);
+  border-bottom-width: 2.5px;
+  border-right-width: 2px;
   background: linear-gradient(
-    175deg,
-    color-mix(in oklab, var(--follower) 5%, transparent),
-    color-mix(in oklab, var(--follower) 16%, transparent)
+    155deg,
+    color-mix(in oklab, #ffffff 72%, var(--follower) 6%),
+    color-mix(in oklab, var(--follower) 17%, transparent) 62%,
+    color-mix(in oklab, var(--follower) 26%, transparent)
   );
-  -webkit-backdrop-filter: blur(7px) saturate(1.7);
-  backdrop-filter: blur(7px) saturate(1.7);
-  box-shadow: 0 12px 28px -16px color-mix(in oklab, var(--follower) 45%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.75);
+  backdrop-filter: blur(8px) saturate(1.75);
+  box-shadow:
+    inset 1px 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset -1.5px -2px 0 color-mix(in oklab, var(--follower) 22%, transparent),
+    0 12px 26px -14px color-mix(in oklab, var(--follower) 52%, transparent);
   text-shadow: none;
 }
 
