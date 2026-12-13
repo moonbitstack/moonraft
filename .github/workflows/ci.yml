@@ -52,6 +52,12 @@ jobs:
         run: |
           moon test --target all
 
+      - name: formal proof (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       - name: coverage must be 100%
         if: ${{ runner.os == 'Linux' }}
         run: |

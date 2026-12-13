@@ -105,7 +105,7 @@ Raft's value is its safety properties, and the library checks them as it runs ra
 
 ## Verification
 
-Every public behaviour is exercised by the test suite — <!-- count:tests -->787<!-- /count --> tests, 100% line
+Every public behaviour is exercised by the test suite — <!-- count:tests -->788<!-- /count --> tests, 100% line
 coverage of the library — and the code is reconciled against a pinned upstream
 (`etcd-io/raft` at `26647d5`). The upstream **datadriven** corpus is replayed by
 an in-repo interpreter: all <!-- count:scripts -->41<!-- /count --> [etcd-io/raft scripts](scripts/testdata/etcd/)

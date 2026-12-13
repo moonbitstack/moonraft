@@ -121,3 +121,8 @@ assert_eq(kv.data.get("service"), Some("moonraft"))
 - **Errors carry the reason.** Storage reports `Compacted`, `Unavailable` and
   `SnapOutOfDate` separately, because "send a snapshot" and "wait" need
   opposite responses.
+
+
+## Formal invariants & testing
+
+`moonbitstack/moonraft/laws` verifies Raft majority quorum (`majority_threshold`, `has_majority`) and monotonic term transitions (`next_term`) with `moon prove src/laws`. Pair deterministic `Cluster` simulations with `@moontest` assertions in `for "test"` imports.
