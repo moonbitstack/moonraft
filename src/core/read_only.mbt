@@ -159,22 +159,22 @@ fn ReadOnly::maybe_advance(
 /// Encode a 64-bit value as 8 little-endian bytes (etcd uses
 /// `binary.LittleEndian` for the read-confirmation position).
 fn encode_u64_le(v : UInt64) -> Bytes {
-  let arr : Array[Byte] = []
-  for i in 0..<8 {
-    arr.push(((v >> (i * 8)) & 0xff).to_byte())
-  }
-  Bytes::from_array(arr)
+  let buf = Buffer(capacity=8)
+  @fixed.write_u64(buf, v, order=@fixed.Little)
+  buf.to_bytes()
 }
 
 ///|
 /// Decode 8 little-endian bytes back to a 64-bit value.
 fn decode_u64_le(b : Bytes) -> UInt64 {
-  let mut v = 0UL
+  let padded = FixedArray::make(8, b'\x00')
   let n = if b.length() < 8 { b.length() } else { 8 }
   for i in 0..<n {
-    v = v | (b[i].to_uint64() << (i * 8))
+    padded[i] = b[i]
   }
-  v
+  @fixed.read_u64(Bytes::from_array(padded[:])[:], at=0, order=@fixed.Little).unwrap_or(
+    0UL,
+  )
 }
 
 ///|
