@@ -215,6 +215,11 @@ The consensus core names no logging backend: it logs through a one-method
 that depends on moonlog. Everything else — the protocol, storage, membership,
 the simulator — has no third-party dependency.
 
+## Conformance
+
+- **Upstream datadriven suite**: 558/558 `etcd-io/raft` datadriven cases and 13 quorum/confchange scripts pass verbatim across all targets.
+- **Differential & formal verification**: 14-scenario cross-implementation differential suite and `moon prove src/laws` pure state-machine invariants verified in CI.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
