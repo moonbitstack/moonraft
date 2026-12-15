@@ -95,6 +95,7 @@ moon run src/examples/08-snapshot        # compact the log; a restarted node cat
 moon run src/examples/09-rawnode         # the RawNode tick → Ready → Advance loop, by hand
 moon run src/examples/10-storage         # persist Raft state to MemoryStorage and recover it
 moon run src/examples/11-readindex       # a linearizable (ReadOnlySafe) read, confirmed by quorum
+moon run src/examples/12-smt-verify      # SMT election safety, term BMC, and commit induction
 ```
 
 The `Cluster` simulator ([`src/examples/00`–`08`](src/examples/)) gives you a seeded, deterministic cluster in a single process. `RawNode` ([`src/examples/09`–`11`](src/examples/)) is the same consensus core driven by your own ticks and messages — that is the layer you wire to a network and a real storage backend.
@@ -218,7 +219,13 @@ the simulator — has no third-party dependency.
 ## Conformance
 
 - **Upstream datadriven suite**: 558/558 `etcd-io/raft` datadriven cases and 13 quorum/confchange scripts pass verbatim across all targets.
-- **Differential & formal verification**: 14-scenario cross-implementation differential suite and `moon prove src/laws` pure state-machine invariants verified in CI.
+- **Differential & formal verification**: 14-scenario cross-implementation differential suite, `moon prove src/laws` pure state-machine invariants, and `moonsmt`-backed `core/smt_verify` proofs (`src/examples/12-smt-verify`) verified in CI:
+
+```moonbit
+assert_true(@core.verify_election_safety_smt(5))
+assert_true(@core.verify_term_monotonicity_bmc(4))
+assert_true(@core.verify_commit_safety_induction(10))
+```
 
 ## Licence
 

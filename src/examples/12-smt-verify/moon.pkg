@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moonraft/core",
+}
+
+pkgtype(kind: "executable")

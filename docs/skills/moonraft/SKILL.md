@@ -125,4 +125,10 @@ assert_eq(kv.data.get("service"), Some("moonraft"))
 
 ## Formal invariants & testing
 
-`moonbitstack/moonraft/laws` verifies Raft majority quorum (`majority_threshold`, `has_majority`) and monotonic term transitions (`next_term`) with `moon prove src/laws`. Pair deterministic `Cluster` simulations with `@moontest` assertions in `for "test"` imports.
+`moonbitstack/moonraft/laws` verifies Raft majority quorum (`majority_threshold`, `has_majority`) and monotonic term transitions (`next_term`) with `moon prove src/laws`, and `@core` exposes `moonsmt`-backed proofs (`src/examples/12-smt-verify`). Pair deterministic `Cluster` simulations with `@moontest` assertions in `for "test"` imports.
+
+```moonbit
+assert_true(@core.verify_election_safety_smt(5))
+assert_true(@core.verify_term_monotonicity_bmc(4))
+assert_true(@core.verify_commit_safety_induction(10))
+```
