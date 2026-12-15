@@ -9,5 +9,6 @@ import {
   "moonbitstack/moonraft/confchange",
   "moonbitstack/moonraft/storage",
   "moonbitstack/moonraft/log",
+  "moonbitstack/moonsmt",
   "moonbitstack/moonvar/fixed",
 }

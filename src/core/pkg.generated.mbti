@@ -26,6 +26,12 @@ pub fn run_election(Node, Array[Node]) -> Bool
 
 pub fn run_single_node(String, Array[Bytes]) -> Array[Bytes]
 
+pub fn verify_commit_safety_induction(Int32) -> Bool raise
+
+pub fn verify_election_safety_smt(Int32) -> Bool raise
+
+pub fn verify_term_monotonicity_bmc(Int32) -> Bool raise
+
 // Errors
 #derive(Eq)
 pub suberror ConfigError {

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>API · moonraft</title>
-    <meta name="description" content="The public API of moonraft, generated from the authoritative .mbti interface — 69 types, 414 methods, 24 free functions across 8 packages." />
+    <meta name="description" content="The public API of moonraft, generated from the authoritative .mbti interface — 69 types, 414 methods, 27 free functions across 8 packages." />
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/site.css" />
     
@@ -32,7 +32,7 @@
           Generated straight from <code>pkg.generated.mbti</code> — the interface
           <code>moon info</code> emits and the public surface is pinned against.
           <b>69</b> types and traits · <b>414</b> methods ·
-          <b>24</b> free functions across 8 packages.
+          <b>27</b> free functions across 8 packages.
         </p>
         <p class="note" style="margin-top:18px">
           The root package is a façade: it re-exports these, so a consumer writes
@@ -63,8 +63,11 @@
 <li><code class="sig"><b>describe_entry</b>(@raftpb.Entry, ((Bytes) -&gt; String)?) <span class="arrow">→</span> String</code></li>
 <li><code class="sig"><b>describe_hard_state</b>(@raftpb.HardState) <span class="arrow">→</span> String</code></li>
 <li><code class="sig"><b>describe_snapshot</b>(@raftpb.Snapshot) <span class="arrow">→</span> String</code></li>
-</ul><div class="tag">core · Entry, log &amp; message helpers · 3</div>
+</ul><div class="tag">core · Entry, log &amp; message helpers · 6</div>
 <ul class="methods"><li><code class="sig"><b>append_thread_id</b> : String</code></li><li><code class="sig"><b>apply_thread_id</b> : String</code></li><li><code class="sig"><b>must_sync</b>(@raftpb.HardState, @raftpb.HardState, Int32) <span class="arrow">→</span> Bool</code></li>
+<li><code class="sig"><b>verify_commit_safety_induction</b>(Int32) <span class="arrow">→</span> Bool raise</code></li>
+<li><code class="sig"><b>verify_election_safety_smt</b>(Int32) <span class="arrow">→</span> Bool raise</code></li>
+<li><code class="sig"><b>verify_term_monotonicity_bmc</b>(Int32) <span class="arrow">→</span> Bool raise</code></li>
 </ul><div class="tag">core · Browser demo bridge · 2</div>
 <ul class="methods"><li><code class="sig"><b>demo_report_lines</b>(DemoReport) <span class="arrow">→</span> Array[String]</code></li>
 <li><code class="sig"><b>demo_run</b>(Array[String], UInt64, Int32, Int32, Int32) <span class="arrow">→</span> DemoReport</code></li>
