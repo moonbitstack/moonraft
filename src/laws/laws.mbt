@@ -52,11 +52,13 @@ pub fn quorum_overlap(
   cluster_size : Int32,
 ) -> Bool where {
   proof_require: cluster_size >= 1 &&
-  cluster_size < 1000000 &&
-  v1 >= majority_threshold(cluster_size) &&
-  v2 >= majority_threshold(cluster_size) &&
+  cluster_size <= 1000000 &&
+  v1 >= 0 &&
+  v2 >= 0 &&
   v1 <= cluster_size &&
-  v2 <= cluster_size,
+  v2 <= cluster_size &&
+  v1 * 2 > cluster_size &&
+  v2 * 2 > cluster_size,
   proof_ensure: r => r,
 } {
   v1 + v2 > cluster_size
