@@ -2,11 +2,15 @@
 package "moonbitstack/moonraft/laws"
 
 // Values
+pub fn commit_monotone(Int32, Int32) -> Int32
+
 pub fn has_majority(Int32, Int32) -> Bool
 
 pub fn majority_threshold(Int32) -> Int32
 
 pub fn next_term(Int32, Int32) -> Int32
+
+pub fn quorum_overlap(Int32, Int32, Int32) -> Bool
 
 // Errors
 

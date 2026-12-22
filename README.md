@@ -219,7 +219,7 @@ the simulator — has no third-party dependency.
 ## Conformance
 
 - **Upstream datadriven suite**: 558/558 `etcd-io/raft` datadriven cases and 13 quorum/confchange scripts pass verbatim across all targets.
-- **Differential & formal verification**: 14-scenario cross-implementation differential suite, `moon prove src/laws` pure state-machine invariants, and `moonsmt`-backed `core/smt_verify` proofs (`src/examples/12-smt-verify`) verified in CI:
+- **Differential & formal verification**: 14-scenario cross-implementation differential suite, `moon prove src/laws` pure state-machine invariants, and `moonsmt`-backed `core/smt` proofs (`src/examples/12-smt-verify`) verified in CI:
 
 ```moonbit
 assert_true(@core.verify_election_safety_smt(5))
