@@ -1,0 +1,16 @@
+import {
+  "moonbitstack/moonraft/core",
+  "moonbitstack/moonraft/raftpb",
+  "moonbitstack/moonraft/confchange",
+}
+
+import {
+  "moonbitstack/moonraft/async" @async_raft,
+  "moonbitlang/async" @ml_async,
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "driver_test.mbt": [ "native", "wasm", "js" ] },
+)

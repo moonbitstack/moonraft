@@ -1,0 +1,40 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonraft/async"
+
+import {
+  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/core",
+  "moonbitstack/moonraft/raftpb",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct AsyncNode {
+  raw : @core.RawNode
+  sm : &@core.StateMachine
+  storage : &AsyncStorage
+  transport : &AsyncTransport
+}
+pub async fn AsyncNode::campaign(Self) -> Int32
+pub async fn AsyncNode::flush_ready(Self) -> Int32
+pub fn AsyncNode::new(@core.RawNode, &@core.StateMachine, &AsyncStorage, &AsyncTransport) -> Self
+pub async fn AsyncNode::propose(Self, Bytes) -> Bool
+pub async fn AsyncNode::propose_conf(Self, @confchange.ConfChange) -> Int32
+pub fn AsyncNode::status(Self) -> @core.RaftStatus
+pub async fn AsyncNode::step(Self, @raftpb.Message) -> Bool
+pub async fn AsyncNode::tick(Self) -> Int32
+
+// Type aliases
+
+// Traits
+pub(open) trait AsyncStorage {
+  async fn append(Self, Array[@raftpb.Entry], @raftpb.HardState?) -> Unit
+  async fn apply_snapshot(Self, @raftpb.Snapshot) -> Unit
+}
+
+pub(open) trait AsyncTransport {
+  async fn send(Self, Array[@raftpb.Message]) -> Unit
+}
