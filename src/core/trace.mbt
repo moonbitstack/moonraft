@@ -43,7 +43,7 @@ pub enum TraceEvent {
 /// A single dispatch method mirrors etcd's one-event-at-a-time trace stream;
 /// wrappers below name the individual events. The default `NopTracer` discards
 /// everything, so an untraced server pays nothing.
-pub trait Tracer {
+pub(open) trait Tracer {
   fn on_event(Self, TraceEvent) -> Unit
 }
 

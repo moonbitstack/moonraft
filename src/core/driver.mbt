@@ -14,6 +14,42 @@
 // limitations under the License.
 
 ///|
+/// Drain one `Ready` cycle over caller-supplied `storage` and state machine `sm`:
+/// persist unstable `entries` first, apply committed normal non-empty commands
+/// in order, advance the cursors, and return outbound messages for the transport.
+pub fn RawNode::step_ready(
+  self : RawNode,
+  storage : &RaftStorage,
+  sm : &StateMachine,
+) -> Array[Message] {
+  if !self.has_ready() {
+    return []
+  }
+  let rd = self.ready()
+  if !rd.entries.is_empty() {
+    storage.append(rd.entries)
+  }
+  self.store(rd)
+  for e in rd.committed_entries {
+    if e.entry_type is Normal && !e.command.is_empty() {
+      sm.apply(e.command)
+    }
+  }
+  self.advance(rd)
+  rd.messages
+}
+
+///|
+/// Function form of [`RawNode::step_ready`].
+pub fn step_ready(
+  raw : RawNode,
+  storage : &RaftStorage,
+  sm : &StateMachine,
+) -> Array[Message] {
+  raw.step_ready(storage, sm)
+}
+
+///|
 /// Run a single-node Raft group through the Ready/Advance loop over a batch of
 /// client commands, returning the commands the state machine applied, in order.
 ///

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonraft"
 
 import {
@@ -51,6 +51,8 @@ pub fn replicate(@core.Node, Array[@core.Node]) -> UInt64
 pub fn run_election(@core.Node, Array[@core.Node]) -> Bool
 
 pub fn run_single_node(String, Array[Bytes]) -> Array[Bytes]
+
+pub fn step_ready(@core.RawNode, &@storage.RaftStorage, &@core.StateMachine) -> Array[@raftpb.Message]
 
 pub fn vote_result(Array[String], Array[String], Map[String, Bool]) -> @quorum.VoteState
 

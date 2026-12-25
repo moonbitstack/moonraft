@@ -125,6 +125,7 @@ pub using @core {
   replicate,
   run_election,
   run_single_node,
+  step_ready,
   demo_run,
   demo_report_lines,
 }

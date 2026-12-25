@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonraft/core"
 
 import {
@@ -25,6 +25,8 @@ pub fn replicate(Node, Array[Node]) -> UInt64
 pub fn run_election(Node, Array[Node]) -> Bool
 
 pub fn run_single_node(String, Array[Bytes]) -> Array[Bytes]
+
+pub fn step_ready(RawNode, &@storage.RaftStorage, &StateMachine) -> Array[@raftpb.Message]
 
 pub fn verify_commit_safety_induction(Int32) -> Bool raise
 
@@ -380,6 +382,7 @@ pub fn RawNode::step(Self, @raftpb.Message) -> Unit
 pub fn RawNode::step_append_resp(Self, @raftpb.StorageAppendResp) -> Unit
 pub fn RawNode::step_apply_resp(Self, @raftpb.StorageApplyResp) -> Unit
 pub fn RawNode::step_checked(Self, @raftpb.Message) -> Bool
+pub fn RawNode::step_ready(Self, &@storage.RaftStorage, &StateMachine) -> Array[@raftpb.Message]
 pub fn RawNode::store(Self, Ready) -> Unit
 pub fn RawNode::tick(Self) -> Unit
 pub fn RawNode::transfer_leader(Self, String) -> Unit
@@ -468,11 +471,11 @@ pub(open) trait StateMachine {
   fn apply(Self, Bytes) -> Unit
 }
 
-pub trait Tracer {
+pub(open) trait Tracer {
   fn on_event(Self, TraceEvent) -> Unit
 }
 
-pub trait Transport {
+pub(open) trait Transport {
   fn request_vote(Self, String, @raftpb.RequestVoteArgs) -> @raftpb.RequestVoteReply
   fn append_entries(Self, String, @raftpb.AppendEntriesArgs) -> @raftpb.AppendEntriesReply
 }
