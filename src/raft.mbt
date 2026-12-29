@@ -59,7 +59,7 @@ pub using @raftpb {
 }
 
 ///|
-pub using @confchange {
+pub using @conf {
   type Membership,
   type Changer,
   type ChangerConfig,

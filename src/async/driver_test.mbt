@@ -65,7 +65,7 @@ async test "async node drives election, proposal, confchange, and idle flush" {
   assert_true(store.entries.length() > 0)
   assert_true(store.hard_states > 0)
 
-  let added = node.propose_conf(@confchange.ConfChange::add("n2"))
+  let added = node.propose_conf(@conf.ConfChange::add("n2"))
   assert_eq(added, 1)
   assert_eq(node.status().id, "n1")
 }

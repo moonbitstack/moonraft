@@ -250,12 +250,12 @@ pub fn run_quorum(line : String, _input : String) -> String {
 ///|
 /// The confchange datadriven harness (confchange/testdata/*.txt).
 pub struct ConfChangeTest {
-  changer : @confchange.Changer
+  changer : @conf.Changer
 }
 
 ///|
 pub fn ConfChangeTest::new() -> ConfChangeTest {
-  { changer: @confchange.Changer::new(), }
+  { changer: @conf.Changer::new(), }
 }
 
 ///|

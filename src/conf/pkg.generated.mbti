@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "moonbitstack/moonraft/confchange"
+package "moonbitstack/moonraft/conf"
 
 import {
   "moonbitstack/moonraft/quorum",

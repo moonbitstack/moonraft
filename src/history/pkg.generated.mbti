@@ -1,0 +1,63 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonraft/history"
+
+// Values
+pub fn[M : Model] check_operations(M, Array[Operation[KvOp, KvRes]]) -> LinearizationResult[KvOp, KvRes]
+
+pub fn[S, I, O] check_with(() -> S, (S, I, O) -> (Bool, S), Array[Operation[I, O]]) -> LinearizationResult[I, O]
+
+pub fn export_edn(Array[Operation[KvOp, KvRes]]) -> String
+
+pub fn export_json(Array[Operation[KvOp, KvRes]]) -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct KvCasModel {
+}
+pub impl Model for KvCasModel
+
+#derive(Eq)
+pub(all) enum KvOp {
+  Read(key~ : String)
+  Write(key~ : String, val~ : String)
+  Cas(key~ : String, expected~ : String, val~ : String)
+}
+
+#derive(Eq)
+pub(all) enum KvRes {
+  ReadVal(String)
+  WriteOk
+  CasOk(Bool)
+}
+
+#derive(Eq)
+pub(all) enum LinearizationResult[I, O] {
+  Linearizable
+  Violation(LinearizationViolation[I, O])
+}
+
+#derive(Eq)
+pub(all) struct LinearizationViolation[I, O] {
+  key : String
+  subhistory : Array[Operation[I, O]]
+  reason : String
+}
+
+#derive(Eq)
+pub(all) struct Operation[I, O] {
+  client : Int32
+  key : String
+  input : I
+  output : O
+  call_ns : UInt64
+  return_ns : UInt64
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Model {
+  fn init_state(Self) -> String
+  fn step(Self, String, KvOp, KvRes) -> (Bool, String)
+}

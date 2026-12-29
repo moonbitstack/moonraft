@@ -2,7 +2,7 @@
 package "moonbitstack/moonraft"
 
 import {
-  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/conf",
   "moonbitstack/moonraft/core",
   "moonbitstack/moonraft/log",
   "moonbitstack/moonraft/quorum",
@@ -65,19 +65,19 @@ pub using @raftpb {type AppendEntriesArgs}
 
 pub using @raftpb {type AppendEntriesReply}
 
-pub using @confchange {type Changer}
+pub using @conf {type Changer}
 
-pub using @confchange {type ChangerConfig}
+pub using @conf {type ChangerConfig}
 
 pub using @core {type Cluster}
 
-pub using @confchange {type ConfChange}
+pub using @conf {type ConfChange}
 
-pub using @confchange {type ConfChangeTransition}
+pub using @conf {type ConfChangeTransition}
 
-pub using @confchange {type ConfChangeType}
+pub using @conf {type ConfChangeType}
 
-pub using @confchange {type ConfChangeV2}
+pub using @conf {type ConfChangeV2}
 
 pub using @core {type ConfDriver}
 
@@ -117,7 +117,7 @@ pub using @core {type LogLevel}
 
 pub using @log {type LogSlice}
 
-pub using @confchange {type Membership}
+pub using @conf {type Membership}
 
 pub using @storage {type MemoryStorage}
 

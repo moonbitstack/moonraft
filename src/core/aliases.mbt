@@ -44,7 +44,7 @@ using @raftpb {
 }
 
 ///|
-using @confchange {type Membership, type ConfChange, type ConfChangeV2}
+using @conf {type Membership, type ConfChange, type ConfChangeV2}
 
 ///|
 using @storage {

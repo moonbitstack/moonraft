@@ -1,0 +1,68 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonraft/multi"
+
+import {
+  "moonbitstack/moonraft/core",
+  "moonbitstack/moonraft/raftpb",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub struct CoalescedHeartbeat {
+  from : String
+  to : String
+  entries : Array[(UInt64, UInt64, UInt64)]
+}
+
+pub struct GroupAppend {
+  group_id : UInt64
+  entries : Array[@raftpb.Entry]
+  hard_state : @raftpb.HardState?
+}
+
+pub struct GroupMessage {
+  group_id : UInt64
+  msg : @raftpb.Message
+}
+
+#derive(Eq)
+pub struct MultiConfig {
+  coalesce_heartbeats : Bool
+  max_groups : Int32
+  heartbeat_tick : Int32
+  election_tick : Int32
+}
+pub fn MultiConfig::preset() -> Self
+pub fn MultiConfig::resolve(preset? : Self, config? : Self, coalesce_heartbeats? : Bool, max_groups? : Int32, heartbeat_tick? : Int32, election_tick? : Int32) -> Self
+
+pub struct MultiRaft {
+  node_id : String
+  config : MultiConfig
+  groups : Map[UInt64, @core.RawNode]
+  dirty : Map[UInt64, Bool]
+}
+pub fn MultiRaft::add_group(Self, UInt64, @core.RawNode) -> Unit
+pub fn MultiRaft::group(Self, UInt64) -> @core.RawNode?
+pub fn MultiRaft::group_count(Self) -> Int32
+pub fn MultiRaft::new(String, config? : MultiConfig) -> Self
+pub fn MultiRaft::poll_ready(Self) -> MultiReady
+pub fn MultiRaft::remove_group(Self, UInt64) -> Unit
+pub fn MultiRaft::step(Self, GroupMessage) -> Bool
+pub fn MultiRaft::tick_all(Self) -> Int32
+
+pub struct MultiReady {
+  active_groups : Array[UInt64]
+  appends : Array[GroupAppend]
+  messages : Array[GroupMessage]
+  heartbeats : Array[CoalescedHeartbeat]
+}
+pub fn MultiReady::wire_frame_count(Self) -> Int32
+
+// Type aliases
+pub type GroupId = UInt64
+
+// Traits

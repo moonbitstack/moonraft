@@ -35,6 +35,8 @@ pub struct Cluster {
   mut now : Int32
   part : Map[String, Int32]
   down : Map[String, Bool]
+  blocked_links : Map[String, Bool]
+  clock_drift : Map[String, Int32]
   mut drop_permil : Int32
   mut max_delay : Int32
   mut next_group : Int32
@@ -70,6 +72,8 @@ pub fn Cluster::new(ids : Array[String], seed~ : UInt64 = 42) -> Cluster {
     now: 0,
     part,
     down,
+    blocked_links: Map([]),
+    clock_drift: Map([]),
     drop_permil: 0,
     max_delay: 0,
     next_group: 100,
@@ -88,90 +92,6 @@ fn Cluster::rand(self : Cluster) -> UInt64 {
 /// The server with the given id.
 pub fn Cluster::node(self : Cluster, id : String) -> RaftNode {
   self.nodes[id]
-}
-
-///|
-/// Set the per-message drop probability, in parts per thousand.
-pub fn Cluster::set_drop(self : Cluster, permil : Int32) -> Unit {
-  self.drop_permil = permil
-}
-
-///|
-/// Set the maximum extra delivery delay, in ticks. Any value above zero also
-/// reorders traffic, since messages sent together can arrive apart.
-pub fn Cluster::set_delay(self : Cluster, max_delay : Int32) -> Unit {
-  self.max_delay = max_delay
-}
-
-///|
-/// Split the cluster so that the two id groups cannot exchange messages. Nodes
-/// inside a group still reach each other; nodes not listed keep their group.
-pub fn Cluster::partition(
-  self : Cluster,
-  group_a : Array[String],
-  group_b : Array[String],
-) -> Unit {
-  let ga = self.next_group
-  let gb = self.next_group + 1
-  self.next_group = self.next_group + 2
-  for id in group_a {
-    self.part[id] = ga
-  }
-  for id in group_b {
-    self.part[id] = gb
-  }
-}
-
-///|
-/// Cut one node off from every other node.
-pub fn Cluster::isolate(self : Cluster, id : String) -> Unit {
-  self.part[id] = self.next_group
-  self.next_group = self.next_group + 1
-}
-
-///|
-/// Heal all partitions: every node shares one network again.
-pub fn Cluster::heal(self : Cluster) -> Unit {
-  for id in self.ids {
-    self.part[id] = 0
-  }
-}
-
-///|
-/// Stop a node: it no longer ticks and all traffic to or from it is dropped,
-/// modelling a crash. Its state is retained, so `restart` brings it back as it
-/// would return after reloading from stable storage.
-pub fn Cluster::crash(self : Cluster, id : String) -> Unit {
-  self.down[id] = true
-}
-
-///|
-/// Bring a stopped node back.
-pub fn Cluster::restart(self : Cluster, id : String) -> Unit {
-  self.down[id] = false
-}
-
-///|
-/// Whether `id` is currently stopped.
-pub fn Cluster::is_down(self : Cluster, id : String) -> Bool {
-  self.down.get(id) == Some(true)
-}
-
-///|
-/// Whether a message from `from` to `to` can be delivered: both endpoints up
-/// and in the same network partition.
-fn Cluster::reachable(self : Cluster, from : String, to : String) -> Bool {
-  if self.down.get(from) == Some(true) || self.down.get(to) == Some(true) {
-    return false
-  }
-  // Only simulated nodes emit messages, and every simulated node is registered
-  // in `part`, so the sender's group is always present. The recipient may be a
-  // peer added by a configuration change that this cluster never instantiated;
-  // such an id defaults to group 0 (its messages are later dropped when the node
-  // lookup fails in `deliver_due`).
-  let ga = self.part[from]
-  let gb = self.part.get(to).unwrap_or(0)
-  ga == gb
 }
 
 ///|

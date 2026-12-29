@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "moonbitstack/moonraft/moonlog_bridge"
+package "moonbitstack/moonraft/mlog"
 
 import {
   "moonbitstack/moonlog",

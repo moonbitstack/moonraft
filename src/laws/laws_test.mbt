@@ -1,11 +1,20 @@
 ///|
-test "moonraft formal laws" {
+test "laws hold on concrete samples" {
   assert_eq(@laws.majority_threshold(3), 2)
+  assert_eq(@laws.majority_threshold(5), 3)
   assert_true(@laws.has_majority(2, 3))
   assert_false(@laws.has_majority(1, 3))
-  assert_eq(@laws.next_term(1, 2), 2)
-  assert_eq(@laws.next_term(3, 2), 3)
-  assert_eq(@laws.commit_monotone(2, 5), 5)
-  assert_eq(@laws.commit_monotone(5, 2), 5)
+  assert_eq(@laws.next_term(2, 5), 5)
+  assert_eq(@laws.next_term(5, 2), 5)
+  assert_eq(@laws.commit_monotone(10, 12), 12)
+  assert_eq(@laws.commit_monotone(12, 10), 12)
   assert_true(@laws.quorum_overlap(2, 2, 3))
+  assert_true(@laws.majority_gt_half(5))
+  assert_true(@laws.joint_quorum_overlap(2, 2, 3, 3, 3, 5))
+  assert_true(@laws.log_match_step(true, true, true))
+  assert_true(@laws.up_to_date_refl(4, 10))
+  assert_true(@laws.up_to_date_trans(5, 1, 4, 9, 4, 2))
+  assert_true(@laws.lease_disjoint(100, 500, 50, 600))
+  assert_true(@laws.inflights_cursor_in_bounds(255, 256))
+  assert_true(@laws.snapshot_offset_monotone(0, 1024, 4096))
 }

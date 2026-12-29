@@ -16,7 +16,7 @@ const root = join(here, "..", "src");
 // the check at the end still walks it.
 const pkgs = [
   "quorum", "tracker", "raftpb", "confchange", "storage", "log", "core",
-  "moonlog_bridge",
+  "mlog",
 ];
 
 const esc = (s) =>
@@ -137,7 +137,7 @@ const bucket = (pkg, n) => {
   if (pkg === "confchange") return "Configurations & changes";
   if (pkg === "storage") return "Storage engines & the write-ahead log";
   if (pkg === "log") return "Raft log & unstable tail";
-  if (pkg === "moonlog_bridge") return "Logging adapter";
+  if (pkg === "mlog") return "Logging adapter";
   return "Values";
 };
 

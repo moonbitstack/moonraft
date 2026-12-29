@@ -2,7 +2,7 @@
 package "moonbitstack/moonraft/async"
 
 import {
-  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/conf",
   "moonbitstack/moonraft/core",
   "moonbitstack/moonraft/raftpb",
 }
@@ -12,6 +12,17 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub struct AsyncConfig {
+  max_batch_size : Int32
+  auto_promote_lag : UInt64
+  lease_duration_ns : UInt64
+  max_clock_drift_ns : UInt64
+  heartbeat_interval_ticks : Int32
+}
+pub fn AsyncConfig::preset() -> Self
+pub fn AsyncConfig::resolve(preset? : Self, config? : Self, max_batch_size? : Int32, auto_promote_lag? : UInt64, lease_duration_ns? : UInt64, max_clock_drift_ns? : UInt64, heartbeat_interval_ticks? : Int32) -> Self
+
 pub struct AsyncNode {
   raw : @core.RawNode
   sm : &@core.StateMachine
@@ -19,13 +30,54 @@ pub struct AsyncNode {
   transport : &AsyncTransport
 }
 pub async fn AsyncNode::campaign(Self) -> Int32
+pub async fn AsyncNode::drive_rounds(Self, Int32, auto_promote_lag? : UInt64) -> Int32
 pub async fn AsyncNode::flush_ready(Self) -> Int32
+pub fn AsyncNode::learners_ready_to_promote(Self, UInt64) -> Array[String]
+pub async fn AsyncNode::linearizable_read(Self, Bytes, UInt64, LeaseGuard) -> ReadOutcome
 pub fn AsyncNode::new(@core.RawNode, &@core.StateMachine, &AsyncStorage, &AsyncTransport) -> Self
 pub async fn AsyncNode::propose(Self, Bytes) -> Bool
-pub async fn AsyncNode::propose_conf(Self, @confchange.ConfChange) -> Int32
+pub async fn AsyncNode::propose_and_wait(Self, Bytes) -> ProposeReceipt
+pub async fn AsyncNode::propose_conf(Self, @conf.ConfChange) -> Int32
 pub fn AsyncNode::status(Self) -> @core.RaftStatus
 pub async fn AsyncNode::step(Self, @raftpb.Message) -> Bool
 pub async fn AsyncNode::tick(Self) -> Int32
+
+pub struct BatchProposer {
+  max_batch_size : Int32
+  pending : Array[Bytes]
+  mut batches_flushed : Int32
+  mut proposals_flushed : Int32
+}
+pub fn BatchProposer::batches_flushed(Self) -> Int32
+pub fn BatchProposer::enqueue(Self, Bytes) -> Unit
+pub async fn BatchProposer::flush(Self, AsyncNode) -> Array[ProposeReceipt]
+pub fn BatchProposer::new(max_batch_size? : Int32) -> Self
+pub fn BatchProposer::pending_count(Self) -> Int32
+pub fn BatchProposer::proposals_flushed(Self) -> Int32
+
+pub struct LeaseGuard {
+  lease_duration_ns : UInt64
+  max_clock_drift_ns : UInt64
+  mut lease_expires_ns : UInt64
+}
+pub fn LeaseGuard::is_valid(Self, UInt64) -> Bool
+pub fn LeaseGuard::new(lease_duration_ns? : UInt64, max_clock_drift_ns? : UInt64) -> Self
+pub fn LeaseGuard::renew(Self, UInt64) -> Unit
+pub fn LeaseGuard::revoke(Self) -> Unit
+
+#derive(Eq)
+pub struct ProposeReceipt {
+  accepted : Bool
+  batch_id : Int32
+  log_index : UInt64
+}
+
+#derive(Eq)
+pub(all) enum ReadOutcome {
+  LeaseFastPath(UInt64)
+  ReadIndexRequested(UInt64)
+  NotLeader
+}
 
 // Type aliases
 

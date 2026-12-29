@@ -2,7 +2,7 @@
 package "moonbitstack/moonraft/core"
 
 import {
-  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/conf",
   "moonbitstack/moonraft/log",
   "moonbitstack/moonraft/raftpb",
   "moonbitstack/moonraft/storage",
@@ -27,6 +27,8 @@ pub fn run_election(Node, Array[Node]) -> Bool
 pub fn run_single_node(String, Array[Bytes]) -> Array[Bytes]
 
 pub fn step_ready(RawNode, &@storage.RaftStorage, &StateMachine) -> Array[@raftpb.Message]
+
+pub fn tear_wal_tail(Bytes, Int32) -> Bytes
 
 pub fn verify_commit_safety_induction(Int32) -> Bool raise
 
@@ -55,17 +57,21 @@ pub struct Cluster {
   mut now : Int32
   part : Map[String, Int32]
   down : Map[String, Bool]
+  blocked_links : Map[String, Bool]
+  clock_drift : Map[String, Int32]
   mut drop_permil : Int32
   mut max_delay : Int32
   mut next_group : Int32
   mut rng : UInt64
 }
 pub fn Cluster::all_committed(Self, UInt64) -> Bool
+pub fn Cluster::clock_drift_of(Self, String) -> Int32
 pub fn Cluster::committed_agrees(Self) -> Bool
 pub fn Cluster::compact_leader(Self, UInt64, Bytes) -> Bool
 pub fn Cluster::crash(Self, String) -> Unit
 pub fn Cluster::enable_check_quorum(Self) -> Unit
 pub fn Cluster::heal(Self) -> Unit
+pub fn Cluster::heal_link(Self, String, String) -> Unit
 pub fn Cluster::invariants_hold(Self) -> Bool
 pub fn Cluster::is_down(Self, String) -> Bool
 pub fn Cluster::isolate(Self, String) -> Unit
@@ -76,24 +82,26 @@ pub fn Cluster::new(Array[String], seed? : UInt64) -> Self
 pub fn Cluster::node(Self, String) -> RaftNode
 pub fn Cluster::one_leader_per_term(Self) -> Bool
 pub fn Cluster::partition(Self, Array[String], Array[String]) -> Unit
+pub fn Cluster::partition_one_way(Self, String, String) -> Unit
 pub fn Cluster::propose(Self, Bytes) -> Bool
-pub fn Cluster::propose_conf(Self, @confchange.ConfChange) -> Bool
+pub fn Cluster::propose_conf(Self, @conf.ConfChange) -> Bool
 pub fn Cluster::propose_on(Self, String, Bytes) -> Bool
 pub fn Cluster::restart(Self, String) -> Unit
 pub fn Cluster::run(Self, Int32) -> Unit
 pub fn Cluster::run_until_committed(Self, UInt64, Int32) -> Bool
 pub fn Cluster::run_until_leader(Self, Int32) -> String?
 pub fn Cluster::same_committed_commands(Self) -> Bool
+pub fn Cluster::set_clock_drift(Self, String, Int32) -> Unit
 pub fn Cluster::set_delay(Self, Int32) -> Unit
 pub fn Cluster::set_drop(Self, Int32) -> Unit
 pub fn Cluster::tick(Self) -> Unit
 pub fn Cluster::transfer_leadership(Self, String) -> Bool
 
 pub struct ConfDriver {
-  config : @confchange.Membership
+  config : @conf.Membership
   mut applied : UInt64
 }
-pub fn ConfDriver::config(Self) -> @confchange.Membership
+pub fn ConfDriver::config(Self) -> @conf.Membership
 pub fn ConfDriver::drive(Self, Node) -> Int32
 pub fn ConfDriver::new(Array[String]) -> Self
 
@@ -120,6 +128,7 @@ pub struct Config {
   seed : UInt64
 }
 pub fn Config::new(String, Array[String], election_tick? : Int32, heartbeat_tick? : Int32, max_msg_bytes? : UInt64, max_uncommitted_size? : UInt64, max_inflight? : Int32, max_inflight_bytes? : UInt64, check_quorum? : Bool, pre_vote? : Bool, read_only_option? : ReadOnlyOption, step_down_on_removal? : Bool, disable_proposal_forwarding? : Bool, disable_conf_change_validation? : Bool, async_storage_writes? : Bool, max_committed_size? : UInt64, applied? : UInt64, logger? : &Logger, tracer? : &Tracer, seed? : UInt64) -> Self
+pub fn Config::resolve(String, Array[String], preset? : Self, config? : Self, election_tick? : Int32, heartbeat_tick? : Int32, max_msg_bytes? : UInt64, max_uncommitted_size? : UInt64, max_inflight? : Int32, max_inflight_bytes? : UInt64, check_quorum? : Bool, pre_vote? : Bool, read_only_option? : ReadOnlyOption, step_down_on_removal? : Bool, disable_proposal_forwarding? : Bool, disable_conf_change_validation? : Bool, async_storage_writes? : Bool, max_committed_size? : UInt64, applied? : UInt64, seed? : UInt64) -> Self raise ConfigError
 pub fn Config::validate(Self) -> Unit raise ConfigError
 
 pub struct DemoReport {
@@ -194,7 +203,7 @@ pub fn Node::log_len(Self) -> Int32
 pub fn Node::mark_applied(Self, UInt64) -> Unit
 pub fn Node::new(String) -> Self
 pub fn Node::persisted(Self) -> @storage.Persisted
-pub fn Node::propose_conf_change(Self, UInt64, @confchange.ConfChange) -> @raftpb.Entry
+pub fn Node::propose_conf_change(Self, UInt64, @conf.ConfChange) -> @raftpb.Entry
 pub fn Node::recover(Self, @storage.Persisted) -> Unit
 pub fn Node::recover_from(Self, &@storage.WalStore) -> Unit
 pub fn Node::replay(Self, Array[@storage.WalRecord]) -> Unit
@@ -230,7 +239,7 @@ pub struct RaftNode {
   core : Node
   id : String
   peers : Array[String]
-  config : @confchange.Membership
+  config : @conf.Membership
   progress : Map[String, @tracker.Progress]
   votes : Map[String, Bool]
   mut pre_vote : Bool
@@ -264,7 +273,11 @@ pub struct RaftNode {
   mut defer_responses : Bool
   logger : &Logger
   tracer : &Tracer
+  witnesses : Map[String, Bool]
+  snap_chunks : Map[UInt64, Bytes]
+  mut snap_chunk_index : UInt64
 }
+pub fn RaftNode::add_witness(Self, String) -> Unit
 pub fn RaftNode::advance_applied(Self, UInt64) -> Unit
 pub fn RaftNode::become_candidate(Self) -> Unit
 pub fn RaftNode::become_follower(Self, UInt64) -> Unit
@@ -284,6 +297,7 @@ pub fn RaftNode::has_deferred(Self) -> Bool
 pub fn RaftNode::has_lease(Self) -> Bool
 pub fn RaftNode::id(Self) -> String
 pub fn RaftNode::is_leader(Self) -> Bool
+pub fn RaftNode::is_witness(Self, String) -> Bool
 pub fn RaftNode::leader(Self) -> String?
 pub fn RaftNode::new(String, Array[String], seed? : UInt64, election_timeout? : Int32, heartbeat_timeout? : Int32, max_msg_bytes? : UInt64, max_uncommitted_size? : UInt64, max_inflight? : Int32, max_inflight_bytes? : UInt64, check_quorum? : Bool, pre_vote? : Bool, step_down_on_removal? : Bool, disable_conf_change_validation? : Bool, read_only_option? : ReadOnlyOption, logger? : &Logger, tracer? : &Tracer, snapshot? : @raftpb.Snapshot, applied? : UInt64) -> Self
 pub fn RaftNode::node(Self) -> Node
@@ -291,8 +305,8 @@ pub fn RaftNode::progress_of(Self, String) -> ProgressStatus?
 pub fn RaftNode::progress_status(Self) -> Array[ProgressStatus]
 pub fn RaftNode::promotable(Self) -> Bool
 pub fn RaftNode::propose(Self, Bytes) -> Array[@raftpb.Message]
-pub fn RaftNode::propose_conf(Self, @confchange.ConfChange) -> Array[@raftpb.Message]
-pub fn RaftNode::propose_conf_v2(Self, @confchange.ConfChangeV2) -> Array[@raftpb.Message]
+pub fn RaftNode::propose_conf(Self, @conf.ConfChange) -> Array[@raftpb.Message]
+pub fn RaftNode::propose_conf_v2(Self, @conf.ConfChangeV2) -> Array[@raftpb.Message]
 pub fn RaftNode::propose_dropped(Self) -> Bool
 pub fn RaftNode::quorum_active(Self) -> Bool
 pub fn RaftNode::raw(Self) -> RawNode
@@ -302,6 +316,7 @@ pub fn RaftNode::raw_with_max_committed_size(Self, UInt64) -> RawNode
 pub fn RaftNode::read_index(Self) -> UInt64?
 pub fn RaftNode::read_only_option(Self) -> ReadOnlyOption
 pub fn RaftNode::reduce_uncommitted_size(Self, UInt64) -> Unit
+pub fn RaftNode::remove_witness(Self, String) -> Unit
 pub fn RaftNode::report_snapshot(Self, String, Bool) -> Unit
 pub fn RaftNode::report_unreachable(Self, String) -> Unit
 pub fn RaftNode::request_read_index(Self, Bytes) -> Array[@raftpb.Message]
@@ -322,6 +337,7 @@ pub fn RaftNode::transfer_leadership(Self, String) -> Array[@raftpb.Message]
 pub fn RaftNode::uncommitted_size(Self) -> UInt64
 pub fn RaftNode::voter_nodes(Self) -> Array[String]
 pub fn RaftNode::with_progress(Self, (String, ProgressStatus) -> Unit) -> Unit
+pub fn RaftNode::witnesses(Self) -> Array[String]
 
 #derive(Eq)
 pub(all) struct RaftStatus {
@@ -353,7 +369,7 @@ pub struct RawNode {
 }
 pub fn RawNode::advance(Self, Ready) -> Unit
 pub fn RawNode::append_stable(Self, Array[@raftpb.Entry]) -> Unit
-pub fn RawNode::apply_conf_change(Self, @confchange.ConfChange) -> Array[String]
+pub fn RawNode::apply_conf_change(Self, @conf.ConfChange) -> Array[String]
 pub fn RawNode::basic_status(Self) -> RaftStatus
 pub fn RawNode::campaign(Self) -> Unit
 pub fn RawNode::compact_storage(Self, UInt64) -> Unit
@@ -369,8 +385,8 @@ pub fn RawNode::next_unstable_snapshot(Self) -> @raftpb.Snapshot?
 pub fn RawNode::node(Self) -> RaftNode
 pub fn RawNode::propose(Self, Bytes) -> Unit
 pub fn RawNode::propose_checked(Self, Bytes) -> Bool
-pub fn RawNode::propose_conf(Self, @confchange.ConfChange) -> Unit
-pub fn RawNode::propose_conf_v2(Self, @confchange.ConfChangeV2) -> Unit
+pub fn RawNode::propose_conf(Self, @conf.ConfChange) -> Unit
+pub fn RawNode::propose_conf_v2(Self, @conf.ConfChangeV2) -> Unit
 pub fn RawNode::read_index(Self, Bytes) -> Unit
 pub fn RawNode::ready(Self) -> Ready
 pub fn RawNode::ready_without_accept(Self) -> Ready

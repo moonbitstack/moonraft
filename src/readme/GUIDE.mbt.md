@@ -373,7 +373,7 @@ Already running moonlog? The bridge adapts its logger to the same seam.
 ```mbt check
 ///|
 test "guide: the same seam takes a moonlog logger" {
-  let bridge = @moonlog_bridge.MoonlogLogger::of(@moonlog.Hub::new())
+  let bridge = @mlog.MoonlogLogger::of(@moonlog.Hub::new())
   let logger = bridge.as_logger()
   logger.log(@raft.LogLevel::Info, "moonraft is ready")
   println("a hub with no sinks accepts the record and writes nothing")

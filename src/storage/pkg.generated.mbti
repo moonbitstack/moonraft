@@ -3,11 +3,20 @@ package "moonbitstack/moonraft/storage"
 
 import {
   "moonbitstack/moonraft/raftpb",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn crc32c(BytesView) -> UInt32
 
 // Errors
+#derive(Eq)
+pub(all) suberror ChunkError {
+  BadChunkChecksum(offset~ : UInt64, expected~ : UInt32, actual~ : UInt32)
+  SnapshotMismatch(expected_index~ : UInt64, actual_index~ : UInt64)
+  MissingChunk(expected_offset~ : UInt64)
+}
+
 #derive(Eq)
 pub(all) suberror StorageError {
   Compacted
@@ -17,6 +26,15 @@ pub(all) suberror StorageError {
 }
 pub fn StorageError::equal(Self, Self) -> Bool
 pub fn StorageError::not_equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub(all) suberror WalError {
+  TruncatedFrame
+  BadMagic
+  BadChecksum(expected~ : UInt32, actual~ : UInt32)
+  UnknownTag(Byte)
+  InvalidUtf8
+}
 
 // Types and methods
 pub struct MemoryStorage {
@@ -49,6 +67,51 @@ pub(all) struct Persisted {
   voted_for : String?
   log : Array[@raftpb.Entry]
 }
+
+pub struct SnapshotAssembler {
+  mut last_index : UInt64
+  mut last_term : UInt64
+  mut conf_state : @raftpb.ConfState
+  chunks : Map[UInt64, Bytes]
+  mut total_size : UInt64?
+  mut peak_buffered : Int32
+}
+pub fn SnapshotAssembler::new() -> Self
+pub fn SnapshotAssembler::peak_buffered_bytes(Self) -> Int32
+pub fn SnapshotAssembler::push(Self, SnapshotChunk) -> @raftpb.Snapshot? raise ChunkError
+pub fn SnapshotAssembler::reset(Self) -> Unit
+
+#derive(Eq)
+pub struct SnapshotChunk {
+  last_index : UInt64
+  last_term : UInt64
+  offset : UInt64
+  data : Bytes
+  done : Bool
+  crc : UInt32
+  conf_state : @raftpb.ConfState
+}
+pub fn SnapshotChunk::to_rpc(Self, UInt64, String) -> @raftpb.InstallSnapshotArgs
+
+pub struct SnapshotChunker {
+  source : &@slice.ByteSource
+  total_len : Int64
+  last_index : UInt64
+  last_term : UInt64
+  conf_state : @raftpb.ConfState
+  chunk_size : Int32
+  mut offset : Int64
+  mut finished : Bool
+}
+pub fn SnapshotChunker::new(&@slice.ByteSource, UInt64, UInt64, conf_state? : @raftpb.ConfState, chunk_size? : Int32) -> Self
+pub fn SnapshotChunker::next_chunk(Self) -> SnapshotChunk?
+
+pub(all) struct WalCodec {
+}
+pub fn WalCodec::decode_all(BytesView, stop_on_tear? : Bool) -> Array[WalRecord] raise WalError
+pub fn WalCodec::decode_one(BytesView) -> (WalRecord, Int32) raise WalError
+pub fn WalCodec::encode(WalRecord) -> Bytes
+pub fn WalCodec::encode_all(Array[WalRecord]) -> Bytes
 
 #derive(Eq)
 pub(all) enum WalRecord {

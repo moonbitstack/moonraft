@@ -28,14 +28,14 @@
 fn rt_describe_entry(e : Entry) -> String {
   if e.entry_type == Normal {
     @log.describe_entry(e, None)
-  } else if @confchange.ConfChangeV2::decode(e.command) is Some(v2) {
-    let ch = @confchange.describe_changes(v2.changes)
+  } else if @conf.ConfChangeV2::decode(e.command) is Some(v2) {
+    let ch = @conf.describe_changes(v2.changes)
     // etcd's DescribeEntry appends the payload only when it is non-empty, so an
     // empty ConfChangeV2 (the auto-leave no-op) has no trailing space.
     "\{e.term}/\{e.index} EntryConfChangeV2" +
     (if ch == "" { "" } else { " " + ch })
-  } else if @confchange.ConfChange::decode(e.command) is Some(cc) {
-    let ch = @confchange.describe_changes([cc])
+  } else if @conf.ConfChange::decode(e.command) is Some(cc) {
+    let ch = @conf.describe_changes([cc])
     "\{e.term}/\{e.index} EntryConfChange" +
     (if ch == "" { "" } else { " " + ch })
   } else {

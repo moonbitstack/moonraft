@@ -106,7 +106,7 @@ Raft's value is its safety properties, and the library checks them as it runs ra
 
 ## Verification
 
-Every public behaviour is exercised by the test suite — <!-- count:tests -->793<!-- /count --> tests, 100% line
+Every public behaviour is exercised by the test suite — <!-- count:tests -->804<!-- /count --> tests, 100% line
 coverage of the library — and the code is reconciled against a pinned upstream
 (`etcd-io/raft` at `26647d5`). The upstream **datadriven** corpus is replayed by
 an in-repo interpreter: all <!-- count:scripts -->41<!-- /count --> [etcd-io/raft scripts](scripts/testdata/etcd/)
@@ -209,10 +209,10 @@ The public surface is a pure facade: the root package re-exports the symbols so 
 | `storage/` | `MemoryStorage`, the write-ahead log, and the `LogStore` / `RaftStorage` traits |
 | `log/` | `RaftLog`, the unstable tail, term lookup and bounded slices |
 | `core/` | The consensus engine: `RaftNode` / `Node` step & dispatch, election, replication, snapshots, ReadIndex, leader lease, check-quorum, `RawNode` / `Ready`, `Config`, and the simulator |
-| `moonlog_bridge/` | The one adapter that turns the core's `Logger` seam into a [moonlog](https://mooncakes.io/docs/moonbitstack/moonlog) logger |
+| `mlog/` | The one adapter that turns the core's `Logger` seam into a [moonlog](https://mooncakes.io/docs/moonbitstack/moonlog) logger |
 
 The consensus core names no logging backend: it logs through a one-method
-`Logger` trait and defaults to silence, and `moonlog_bridge` is the only package
+`Logger` trait and defaults to silence, and `mlog` is the only package
 that depends on moonlog. Everything else — the protocol, storage, membership,
 the simulator — has no third-party dependency.
 

@@ -72,7 +72,7 @@ pub async fn AsyncNode::propose(self : AsyncNode, cmd : Bytes) -> Bool {
 /// Propose a membership configuration change `cc` and drain ready work.
 pub async fn AsyncNode::propose_conf(
   self : AsyncNode,
-  cc : @confchange.ConfChange,
+  cc : @conf.ConfChange,
 ) -> Int32 {
   self.raw.propose_conf(cc)
   self.flush_ready()
@@ -109,7 +109,7 @@ pub async fn AsyncNode::flush_ready(self : AsyncNode) -> Int32 {
     for e in rd.committed_entries {
       match e.entry_type {
         @raftpb.EntryType::ConfChange =>
-          if @confchange.ConfChange::decode(e.command) is Some(cc) {
+          if @conf.ConfChange::decode(e.command) is Some(cc) {
             ignore(self.raw.apply_conf_change(cc))
             applied = applied + 1
           }

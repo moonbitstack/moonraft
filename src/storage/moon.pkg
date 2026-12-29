@@ -1,5 +1,7 @@
 // moonraft storage: the MemoryStorage engine, the RaftStorage/LogStore/
 // WalStore traits, and the write-ahead-log record type.
 import {
+  "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonraft/raftpb",
+  "moonbitstack/moonvar/slice",
 }

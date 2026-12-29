@@ -483,9 +483,9 @@ safe to read at commit index: 2</pre>
   a became candidate at term 1
   a received MsgVoteResp from a at term 1
   a has received 1 MsgVoteResp votes and 0 vote rejections
-  a became leader at term 1</pre><p class="sub" style="margin: 16px 0 0">Already running <a href="https://mooncakes.io/docs/moonbitstack/moonlog">moonlog</a>? <code>moonbitstack/moonraft/moonlog_bridge</code> adapts its logger to the same seam.</p><pre class="code mbt"><span class="c">///|</span>
+  a became leader at term 1</pre><p class="sub" style="margin: 16px 0 0">Already running <a href="https://mooncakes.io/docs/moonbitstack/moonlog">moonlog</a>? <code>moonbitstack/moonraft/mlog</code> adapts its logger to the same seam.</p><pre class="code mbt"><span class="c">///|</span>
 <span class="k">test</span> <span class="s">&quot;guide: the same seam takes a moonlog logger&quot;</span> {
-  <span class="k">let</span> bridge = @moonlog_bridge.MoonlogLogger::of(@moonlog.Hub::new())
+  <span class="k">let</span> bridge = @mlog.MoonlogLogger::of(@moonlog.Hub::new())
   <span class="k">let</span> logger = bridge.as_logger()
   logger.log(@raft.LogLevel::Info, <span class="s">&quot;moonraft is ready&quot;</span>)
   println(<span class="s">&quot;a hub with no sinks accepts the record and writes nothing&quot;</span>)

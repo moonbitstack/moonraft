@@ -5,7 +5,7 @@ import {
   "moonbitstack/moonraft/quorum",
   "moonbitstack/moonraft/tracker",
   "moonbitstack/moonraft/raftpb",
-  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/conf",
   "moonbitstack/moonraft/storage",
   "moonbitstack/moonraft/log",
   "moonbitstack/moonraft/core",

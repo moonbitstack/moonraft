@@ -1,7 +1,8 @@
 import {
   "moonbitstack/moonraft/core",
   "moonbitstack/moonraft/raftpb",
-  "moonbitstack/moonraft/confchange",
+  "moonbitstack/moonraft/conf",
+  "moonbitstack/moonknob",
 }
 
 import {
@@ -12,5 +13,8 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: { "driver_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "driver_test.mbt": [ "native", "wasm", "js" ],
+    "sota_test.mbt": [ "native", "wasm", "js" ],
+  },
 )

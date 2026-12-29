@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moonraft/core",
+  "moonbitstack/moonraft/raftpb",
+  "moonbitstack/moonknob",
+}
+
+import {
+  "moonbitstack/moonraft/multi",
+} for "test"

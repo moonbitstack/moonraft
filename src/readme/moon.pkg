@@ -4,6 +4,6 @@
 // because Markdown blocks are compiled as tests.
 import {
   "moonbitstack/moonraft" @raft,
-  "moonbitstack/moonraft/moonlog_bridge",
+  "moonbitstack/moonraft/mlog",
   "moonbitstack/moonlog",
 } for "test"
