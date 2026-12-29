@@ -116,6 +116,10 @@ async test "async edge cases: follower reads, empty flush, learner promote" {
   })
   let _ = lead.drive_rounds(1)
   if lead_raw.node().progress.get("l1") is Some(pr) {
+    pr.match_index = 0UL
+  }
+  assert_eq(lead.learners_ready_to_promote(100UL), ["l1"])
+  if lead_raw.node().progress.get("l1") is Some(pr) {
     pr.match_index = lead_raw.node().node().last_log_index()
   }
   let _ = lead.drive_rounds(2, auto_promote_lag=100UL)
