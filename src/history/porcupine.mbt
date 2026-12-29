@@ -28,9 +28,6 @@ fn[S, I, O] check_partition(
   key : String,
 ) -> LinearizationViolation[I, O]? {
   let n = ops.length()
-  if n == 0 {
-    return None
-  }
   let sorted = ops.copy()
   sorted.sort_by(fn(a, b) {
     if a.call_ns < b.call_ns {
@@ -107,9 +104,6 @@ fn[S, I, O] minimize_violation(
   ops : Array[Operation[I, O]],
 ) -> Array[Operation[I, O]] {
   let mut current = ops.copy()
-  if current.length() <= 2 {
-    return current
-  }
   let mut i = 0
   while i < current.length() && current.length() > 1 {
     let candidate : Array[Operation[I, O]] = []
@@ -134,12 +128,6 @@ fn[S, I, O] is_linearizable_small(
   ops : Array[Operation[I, O]],
 ) -> Bool {
   let n = ops.length()
-  if n == 0 {
-    return true
-  }
-  if n > 20 {
-    return false
-  }
   let full_mask = (1UL << n) - 1UL
   fn dfs(mask : UInt64, state : S) -> Bool {
     if mask == full_mask {

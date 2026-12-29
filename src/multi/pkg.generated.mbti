@@ -24,7 +24,7 @@ pub struct GroupAppend {
   hard_state : @raftpb.HardState?
 }
 
-pub struct GroupMessage {
+pub(all) struct GroupMessage {
   group_id : UInt64
   msg : @raftpb.Message
 }

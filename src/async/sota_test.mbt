@@ -66,6 +66,60 @@ test "async config resolve, batch proposer and bounded lease guard" {
   assert_false(guard_lease.is_valid(1_400_000_000UL))
   guard_lease.revoke()
   assert_false(guard_lease.is_valid(1_000_000_001UL))
+  // Safety margin >= lease duration disables the lease immediately.
+  let tiny = @async_raft.LeaseGuard::new(
+    lease_duration_ns=10UL,
+    max_clock_drift_ns=10UL,
+  )
+  tiny.renew(1_000UL)
+  assert_false(tiny.is_valid(1_000UL))
+
+  // Exercise AsyncConfig::resolve with an explicit config layer.
+  let cfg_layer = @async_raft.AsyncConfig::resolve(
+    config=resolved,
+    auto_promote_lag=8UL,
+    lease_duration_ns=400_000_000UL,
+    heartbeat_interval_ticks=2,
+  )
+  assert_eq(cfg_layer.auto_promote_lag, 8UL)
+  assert_eq(cfg_layer.lease_duration_ns, 400_000_000UL)
+  assert_eq(cfg_layer.heartbeat_interval_ticks, 2)
+}
+
+///|
+async test "async edge cases: follower reads, empty flush, learner promote" {
+  let follower_raw = @core.RaftNode::new("f1", ["f2"], seed=1).raw()
+  let sm : MemKvSm = { applied: [], }
+  let store : MemAsyncStorage = { entries: [], hs: None, }
+  let tx : MemAsyncTransport = { sent: [], }
+  let follower = @async_raft.AsyncNode::new(follower_raw, sm, store, tx)
+  let lease = @async_raft.LeaseGuard::new()
+  assert_true(follower.linearizable_read(b"r", 10UL, lease) is NotLeader)
+  assert_eq(follower.learners_ready_to_promote(10UL), [])
+  let b0 = @async_raft.BatchProposer::new(max_batch_size=0)
+  assert_eq(b0.flush(follower).length(), 0)
+  let drop_rec = follower.propose_and_wait(b"nope")
+  assert_false(drop_rec.accepted)
+  let b4 = @async_raft.BatchProposer::new(max_batch_size=4)
+  b4.enqueue(b"drop")
+  let drop_batch = b4.flush(follower)
+  assert_eq(drop_batch.length(), 1)
+  assert_false(drop_batch[0].accepted)
+
+  // Single-node leader with a learner promoted via drive_rounds.
+  let lead_raw = @core.RaftNode::new("a", [], seed=2).raw()
+  let lead = @async_raft.AsyncNode::new(lead_raw, sm, store, tx)
+  let _ = lead.campaign()
+  let _ = lead.propose_conf({
+    change_type: @conf.ConfChangeType::AddLearnerNode,
+    node_id: "l1",
+  })
+  let _ = lead.drive_rounds(1)
+  if lead_raw.node().progress.get("l1") is Some(pr) {
+    pr.match_index = lead_raw.node().node().last_log_index()
+  }
+  let _ = lead.drive_rounds(2, auto_promote_lag=100UL)
+  assert_true(lead.status().role == @core.Role::Leader)
 }
 
 ///|

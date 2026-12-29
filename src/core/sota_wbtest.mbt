@@ -29,6 +29,10 @@ test "config resolve applies preset < config < flat precedence" {
   assert_eq(resolved.max_inflight, 128) // config wins over preset
   assert_eq(resolved.heartbeat_tick, 2) // preset/config preserved
   assert_eq(resolved.pre_vote, false) // config wins over preset
+  // Also cover the no-preset / no-config default path in Config::resolve.
+  let bare = Config::resolve("n1", ["n2", "n3"])
+  assert_eq(bare.election_tick, 10)
+  assert_eq(bare.heartbeat_tick, 1)
 }
 
 ///|

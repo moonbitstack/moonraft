@@ -107,7 +107,7 @@ pub fn AsyncNode::learners_ready_to_promote(
   let last = self.raw.node().node().last_log_index()
   for ps in st.progress {
     if ps.is_learner {
-      let lag = if last >= ps.match_index { last - ps.match_index } else { 0UL }
+      let lag = if last > ps.match_index { last - ps.match_index } else { 0UL }
       if lag <= max_lag {
         out.push(ps.id)
       }

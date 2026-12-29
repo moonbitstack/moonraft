@@ -63,4 +63,54 @@ test "snapshot chunker and assembler handle out-of-order and duplicates" {
     _ => None
   }
   assert_true(crc_failed)
+
+  // Exercise to_rpc (done=false and done=true), chunk_size=0 clamp, empty source,
+  // exhausted next_chunk(), and SnapshotMismatch error.
+  let rpc_mid = chunks[0].to_rpc(5UL, "a")
+  assert_true(rpc_mid.conf_state.is_empty())
+  let rpc_end = chunks[4].to_rpc(5UL, "a")
+  assert_true(rpc_end.conf_state == cs)
+  let empty_src = @slice.BytesSource::of(b""[:])
+  let empty_chunker = SnapshotChunker::new(empty_src, 1UL, 1UL, chunk_size=0)
+  guard empty_chunker.next_chunk() is Some(ec) else {
+    fail("expected final empty chunk")
+  }
+  assert_true(ec.done)
+  assert_true(empty_chunker.next_chunk() is None)
+  let b2 = SnapshotAssembler::new()
+  let _ = b2.push(chunks[0])
+  let mut mismatch = false
+  let _ = b2.push({
+    last_index: 999UL,
+    last_term: 5UL,
+    offset: 1000UL,
+    data: b"x",
+    done: true,
+    crc: crc32c(b"x"[:]),
+    conf_state: cs,
+  }) catch {
+    SnapshotMismatch(..) => {
+      mismatch = true
+      None
+    }
+    _ => None
+  }
+  assert_true(mismatch)
+
+  // Failing ByteSource cleanly terminates chunk iteration.
+  let fail_chunker = SnapshotChunker::new(FailSource::{ }, 1UL, 1UL)
+  assert_true(fail_chunker.next_chunk() is None)
+}
+
+///|
+priv struct FailSource {}
+
+///|
+impl @slice.ByteSource for FailSource with fn length(_self) {
+  10L
+}
+
+///|
+impl @slice.ByteSource for FailSource with fn read_at(_self, _off, _dst) {
+  raise @slice.Refused::NegativeLength(-1)
 }

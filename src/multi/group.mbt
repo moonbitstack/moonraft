@@ -7,7 +7,7 @@ pub type GroupId = UInt64
 
 ///|
 /// A Raft protocol message tagged with its owning consensus group.
-pub struct GroupMessage {
+pub(all) struct GroupMessage {
   group_id : GroupId
   msg : @raftpb.Message
 }
